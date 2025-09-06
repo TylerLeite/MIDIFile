@@ -5,39 +5,41 @@ Created on 15 Sep 2019
 '''
 
 from .chunk import Chunk
-from MIDI.Events import MetaEvent, MIDIEvent
+from MIDI.Events import MetaEvent, MIDIEvent, SysExEvent
 import traceback
 
 
 class Track(Chunk):
 
-    def __init__(self,data,containsTiming = True):
-        super().__init__(data)
+    def __init__(self,header,length,data,containsTiming = True):
+        super().__init__(header,length,data)
         self.events=[]
         self.containsTiming = containsTiming
 
     def parse(self):
         self.buffer=self.data
         time=0 if self.containsTiming else None
-        self.buffer=self.buffer[8:]
+        delta=0 if self.containsTiming else None
+        # self.buffer=self.buffer[8:]
+        print_next = False
         try:
             while len(self.buffer)>0 :
-                #print(f'Parsing {len(self.buffer)} bytes')
                 if self.containsTiming:
                     delta, _=self.getVarLengthInt()
                     time+=delta
-                #print(f'Time is {time} length {n}')
                 eventType=self.buffer[0]
-                #print(f'Event type is {eventType}')
                 if eventType == 0xff:     # Meta event
-                    event = MetaEvent(time,self.buffer)
+                    event = MetaEvent(delta,time,self.buffer)
+                elif eventType in [0xf0, 0xf7]: # SysEx event
+                    event = SysExEvent(delta,time,self.buffer)
+                    print_next = True
                 else:
-                    event = MIDIEvent(time,self.buffer)
+                    event = MIDIEvent(delta,time,self.buffer)
                 length = len(event)
+
                 self.events.append(event)
                 self.buffer=self.buffer[length:]
         except Exception:
-            #print(f'Error : {e}')
             traceback.print_exc()
             pass
 

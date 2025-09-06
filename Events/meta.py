@@ -65,8 +65,8 @@ class MetaEventKinds(SafeEnum):
 
 class MetaEvent(Event):
 
-    def __init__(self,time,buffer):
-        super().__init__(time, buffer)
+    def __init__(self,delta,time,buffer):
+        super().__init__(delta,time,buffer)
         self.type=self.getInt(1)
         length, n=self.getVarLengthInt()
         self.data=self.getChunk(length)
@@ -84,5 +84,16 @@ class MetaEvent(Event):
         else:
             data = self.stringify(self.data)
             return f'META@{self.time} {self.type} -> {data}'
+    
+    def to_bytes(self):
+        b = bytearray()
+        if self.delta is not None:
+            delta = self.getVarLengthBytes(self.delta)
+            b.extend(delta)
+        b.extend(self.header.to_bytes(1, "big"))
+        b.extend(self.type.to_bytes(1, "big"))
+        length_bytes = self.getVarLengthBytes(len(self.data))
+        b.extend(length_bytes)
+        b.extend(self.data)
 
-
+        return b

@@ -8,8 +8,9 @@ from MIDI.base import Base
 
 class Event(Base):
     
-    def __init__(self,time,buffer):
+    def __init__(self,delta,time,buffer):
         super().__init__(buffer[1:])
+        self.delta=delta
         self.time=time
         self.header=buffer[0]
         self.length=0

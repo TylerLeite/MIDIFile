@@ -44,11 +44,18 @@ class Division:
 
 class Header(Chunk):
 
-    def __init__(self,data=b''):
-        super().__init__(data)
+    def __init__(self,header,length,data):
+        super().__init__(header,length,data)
         self.format = self.build(data[:2])
         self.nTracks = self.build(data[2:4])
         self.division = Division(self.build(data[4:]))
 
     def __str__(self):
         return f'Format {self.format} nTracks: {self.nTracks} Timing: {self.division}'
+    
+    def to_bytes(self):
+        b = bytearray()
+        b.extend(self.header_bytes)
+        b.extend(self.length_bytes)
+        b.extend(self.data)
+        return b

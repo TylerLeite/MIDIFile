@@ -14,37 +14,44 @@ class MIDIFile(object):
             self.bytes=file.read()
         self.header=None
         self.tracks=[]
-
-    def readHeader(self):
-        if len(self.bytes)<14:
-            return False
-        buffer=self.bytes[0:14]
-        header=buffer[0:4].decode()
-        length=Base.build(buffer[4:8])
-        if header=='MThd' : # header
-            if length != 6:
-                return False
-            self.header = MIDI.chunks.Header(buffer[8:8+length])
-            return True
-        return False
-
+        self.other_data={}
 
     def parse(self):
         buffer=self.bytes
         while len(buffer)>8:
-
             header=buffer[0:4].decode()
             length=Base.build(buffer[4:8])
             if header=='MThd' : # header
                 if length != 6:
                     raise Exception('Header chunk must have length 6')
-                self.header = MIDI.chunks.Header(buffer[8:8+length])
+                self.header = MIDI.chunks.Header(buffer[0:4],buffer[4:8],buffer[8:8+length])
 
             elif header=='MTrk' : # track
-                self.tracks.append(MIDI.chunks.Track(buffer[8:8+length]))
+                self.tracks.append(MIDI.chunks.Track(buffer[0:4],buffer[4:8],buffer[8:8+length]))
             else:
                 print(f'Unknown chunk type {header} - skipping')
             buffer = buffer[8+length:]
+
+    def export(self, ofilen):
+        # export from python objects, not byte array
+        b = bytearray()
+
+        # add header
+        b.extend(self.header.to_bytes())
+
+
+        for track in self.tracks:
+            b.extend(track.header_bytes)
+            track_length_bytes = len(track.data).to_bytes(4, "big")
+            b.extend(track_length_bytes)
+
+            # TODO: calculate new track length
+            for event in track:
+                byts = event.to_bytes()
+                b.extend(byts)
+
+        with open(ofilen, "wb") as ofile:
+            ofile.write(b)
 
     def __str__(self):
         out=[]

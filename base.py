@@ -4,6 +4,8 @@ Created on 15 Sep 2019
 @author: julianporter
 '''
 
+from math import ceil
+
 class MIDIParserError(Exception):
     
     def __init__(self,*args,**kwargs):
@@ -71,4 +73,22 @@ class Base(object):
     def getVarLengthInt(self):
         chunk=self.getVarLengthChunk()
         return self.build(chunk,nBits=7), len(chunk)
+
+    def getVarLengthBytes(self, N):
+        bitstring = bin(N)[2:]
+        nBytes = ceil(len(bitstring)/7)
+        byts = []
+        r_bitstring = bitstring[::-1]
+        for i in range(nBytes):
+            bits = r_bitstring[i*7:i*7+7].ljust(7, '0')
+            if i == 0:
+                bits += '0'
+            else:
+                bits += '1'
+            byts = [bits[::-1]] + byts
+        
+        byts = int("".join(byts), 2).to_bytes(nBytes, byteorder='big')
+        return byts
+
+
     

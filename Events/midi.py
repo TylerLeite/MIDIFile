@@ -19,8 +19,8 @@ class MIDIEvent(Event):
         0xe0: 'PITCH_BEND'
     }
   
-    def __init__(self,time,buffer):
-        super().__init__(time, buffer)
+    def __init__(self,delta,time,buffer):
+        super().__init__(delta,time, buffer)
         self.channel=self.header & 0x0f
         self.command=self.header & 0xf0
         
@@ -51,3 +51,16 @@ class MIDIEvent(Event):
         else:
             data = self.stringify(self.data)
             return f'MIDI@{self.time} {self.command}[{self.channel}] {data}'
+
+    def to_bytes(self):
+        b = bytearray()
+        if self.delta is not None:
+            delta = self.getVarLengthBytes(self.delta)
+            b.extend(delta)
+        b.extend(self.header.to_bytes(1, "big"))
+        # if self.message:
+        #     length_bytes = self.getVarLengthBytes(len(self.data))
+        #     b.extend(length_bytes)
+        b.extend(self.data)
+
+        return b
