@@ -42,13 +42,18 @@ class MIDIFile(object):
 
         for track in self.tracks:
             b.extend(track.header_bytes)
-            track_length_bytes = len(track.data).to_bytes(4, "big")
-            b.extend(track_length_bytes)
-
+           
+            track_length = 0
+            events_bytes = bytearray()
             # TODO: calculate new track length
             for event in track:
                 byts = event.to_bytes()
-                b.extend(byts)
+                track_length += len(byts)
+                events_bytes.extend(byts)
+            
+            track_length_bytes = track_length.to_bytes(4, "big")
+            b.extend(track_length_bytes)
+            b.extend(events_bytes)
 
         with open(ofilen, "wb") as ofile:
             ofile.write(b)
