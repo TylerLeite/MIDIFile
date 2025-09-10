@@ -27,9 +27,12 @@ class MetaEventKinds(SafeEnum):
     Sequencer_Specific = 0x7f
 
     def key(self,n):
-        if n>=0:
+        if (n & (1 << 7)) == 0:
+            # positive 2s complement byte
             return ['C','G','D','A','E','B','F#','C#'][n]
         else:
+            # negative 2s complement byte
+            n = (1 << 8) - n
             return ['C','F','Bb','Eb','Ab','Db','Gb','Cb'][-n]
 
 
