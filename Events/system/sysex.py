@@ -230,9 +230,11 @@ class SysEx:
             self.content = NonRTSysEx(self.data)
         else:
             self.content = self.data
+        
+        self.message = None
 
     def __len__(self):
-        return len(self.message)
+        return len(self.message) if self.message is not None else len(self.data)
 
     def __str__(self):
         kind = str(self.kind) if self.kind is not None else "-"

@@ -49,11 +49,10 @@ class SystemKind(SafeEnum):
 class SystemMessage:
 
     def __init__(self,data=b''):
-
         command=SystemKind.make(data[0]&15)
         if command:
             self.command=command
-            self.data=command(data[1:])
+            self.data=data[1:]
             self.message = self.command.instance(self.data)
             self.length=len(self.message) or 0
         else:
